@@ -15,8 +15,30 @@
 **录像格式**：一个 JSON 文件，只有随机种子、对局设置和按顺序的操作，见 [engine/viewer.py](engine/viewer.py)。
 把文件放进 `data/recordings/`，或用环境变量 `BGSIM_RECORDINGS` 指定文件夹。
 
+## 接入自己的模型
+
+写一个带 `act(game, seat)` 的类（模板：[examples/players/template.py](examples/players/template.py)），然后：
+
 ```bash
-python scripts/record-bots.py 7     # 用引擎自带的脚本电脑录一局
+python scripts/match.py --player my_player.py:Player=mine --seats 4 --games 8
+```
+
+它会让模型和引擎自带的脚本电脑对打，统计名次，并把录像存好。细节见 **[AGENTS.md](AGENTS.md)**。
+
+**让 AI 帮你接**：在自己的模型项目里打开 Claude Code、Codex 或 Cursor，把下面这段发给它：
+
+```text
+请把我的炉石酒馆战棋模型接入 bgsim-replay，让它对打并能在网页里看录像。
+
+1. 克隆 https://github.com/better-712/bgsim-replay ，先完整读 AGENTS.md，按里面的步骤做。
+2. 在我的项目里找到：网络结构、权重文件、训练时的输入处理和动作屏蔽、用的是哪个 taverngym 引擎和什么设置。
+   找不到或有多个候选时先问我，不要猜。
+3. 参照 examples/players/template.py 写一个 my_player.py。输入处理直接调用我项目里的代码，不要重写一份。
+   不要修改我的训练代码和权重。
+4. 用 scripts/match.py 先打 1 局，再用 4 个我的模型对 4 个脚本电脑打 40 局。
+5. 启动网页，告诉我打开哪个地址、怎么看录像。
+6. 最后报告：平均名次、第一名率、前四率、局数、引擎版本，以及你不确定的地方。
+不要把我的模型、录像或代码上传到任何地方。
 ```
 
 `examples/recordings/` 里的两局示例是引擎自带的脚本电脑打的，用公开的
