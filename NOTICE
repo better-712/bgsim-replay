@@ -26,3 +26,9 @@ Copyright (c) 2026 BGSIM contributors
    以其原始许可（SIL Open Font License）使用。
 
 使用本项目即表示你理解：所有卡牌素材仅应在你拥有相应使用权的范围内使用。
+
+本仓库的修改
+------------
+本仓库是 BGSIM（https://github.com/BG-SIM/BGSIM，提交 faa2a12，MIT 许可，Copyright (c) 2026 BGSIM contributors）的修改版。
+新增录像观战：engine/viewer.py、scripts/record-bots.py、src/components/Viewer.tsx、src/lib/pace.ts、examples/recordings；
+并改动了 engine/server.py 和 src 下的几个文件来接入它。修改部分同样以 MIT 许可发布。

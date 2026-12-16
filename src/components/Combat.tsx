@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { combatScale } from '../lib/pace';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useStore } from '../store';
 import { useUiEditor } from '../store/uiEditor';
@@ -55,7 +56,8 @@ export function CombatOverlay({ combat }: { combat: Combat }) {
   useEffect(() => {
     // Keep the replay brisk: ~180ms per beat, never more than 260ms. Long
     // combats used to crawl at 560ms per frame.
-    const per = frames.length <= 3 ? 620 : Math.max(130, Math.min(260, 720 - frames.length * 14));
+    const scale = combatScale(); // set in the recorded-game viewer, 1 elsewhere
+    const per = scale * (frames.length <= 3 ? 620 : Math.max(130, Math.min(260, 720 - frames.length * 14)));
     let cancelled = false;
     const later = (fn: () => void, ms: number) => {
       const t = window.setTimeout(() => {
@@ -68,7 +70,7 @@ export function CombatOverlay({ combat }: { combat: Combat }) {
       const prev = frames[i - 1].boards;
       const cur = frames[i].boards;
       const atk = frames[i].attacks ?? [];
-      t += atk.length ? per : Math.min(per, 240);
+      t += atk.length ? per : Math.min(per, 240 * scale);
       const targetIdx = i;
       later(() => {
         setIdx(targetIdx);
@@ -94,7 +96,7 @@ export function CombatOverlay({ combat }: { combat: Combat }) {
           setAttacking([]);
           setHits([]);
           setFloats([]);
-        }, Math.min(340, per * 0.65));
+        }, Math.min(340 * scale, per * 0.65));
       }, t);
     }
     later(() => setDone(true), t + 620);

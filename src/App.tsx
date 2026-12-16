@@ -14,6 +14,7 @@ import { NetHud, NetLobby, NetMatched, NetOverlay } from './components/Net';
 import { useNet } from './store/net';
 import { enqueue as netEnqueue, resumeGame as netResume, setAutoBot as netSetAutoBot } from './store/net';
 import { TargetArrow } from './components/TargetArrow';
+import { ViewerBar, ViewerPicker } from './components/Viewer';
 
 function useStageScale(editMode: boolean) {
   const [scale, setScale] = useState(1);
@@ -119,6 +120,8 @@ export default function App() {
     content = <HomeScreen />;
   } else if (screen === 'net' && !netLive) {
     content = <NetLobby />;
+  } else if (screen === 'viewer' && !view) {
+    content = <ViewerPicker />;
   } else if (booting && !view) {
     content = (
       <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', color: '#a48f66', letterSpacing: 4 }}>
@@ -151,6 +154,7 @@ export default function App() {
         {content}
         {mode === 'net' && view && view.phase !== 'game_over' && <NetHud />}
         {mode === 'net' && <NetMatched />}
+        {mode === 'viewer' && view && <ViewerBar />}
         <TargetArrow />
         <Toasts />
         {mode === 'net' && <NetOverlay />}

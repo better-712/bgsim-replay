@@ -1,3 +1,32 @@
+# BGSIM · 录像观战版
+
+在 [BGSIM](https://github.com/BG-SIM/BGSIM) 的基础上加了一个**录像观战**页面：打开一局录好的八人对局，从任意座位看完整过程。
+
+> **来源**：本仓库基于 BG-SIM/BGSIM（提交 `faa2a12`，MIT 许可）修改，保留了原项目的全部提交历史、许可证和声明。
+> 界面、牌桌、战斗动画、联机等功能都来自原项目；规则引擎来自 [AutoTavern / taverngym](https://github.com/MCG-NJU/AutoTavern)。
+> 这不是原项目的官方版本，录像功能的问题请在本仓库反馈。
+
+**新增的内容**
+
+- 首页「录像观战」：列出录像，直接查看 8 个座位的最终阵容。
+- 播放、暂停、单步、调速度；随时切换座位；每回合的战斗完整播放，可以放慢。
+- 出局的座位标出是第几回合出局，并保留最后的阵容。
+
+**录像格式**：一个 JSON 文件，只有随机种子、对局设置和按顺序的操作，见 [engine/viewer.py](engine/viewer.py)。
+把文件放进 `data/recordings/`，或用环境变量 `BGSIM_RECORDINGS` 指定文件夹。
+
+```bash
+python scripts/record-bots.py 7     # 用引擎自带的脚本电脑录一局
+```
+
+`examples/recordings/` 里的两局示例是引擎自带的脚本电脑打的，用公开的
+[taverngym-37.2](https://github.com/PrentendYan/taverngym-37.2)（提交 `90ee2b5`，默认设置）录制。
+**录像要用录制时的引擎版本回放**；版本不同时结果可能对不上，页面会提示。
+
+---
+
+以下是原项目的说明。
+
 # 酒馆战棋 · 模拟器 (BGSIM)
 
 一个可玩的、尽量还原《炉石传说：酒馆战棋》的模拟器，支持单机对抗 AI 与**八人联机**。界面用 **React 19 + Vite + TypeScript** 重写，

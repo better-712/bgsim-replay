@@ -15,9 +15,9 @@ interface PlayOpts {
 }
 
 /** Which top-level page is showing: the launcher, a mode inside it. */
-export type Screen = 'home' | 'single' | 'net';
+export type Screen = 'home' | 'single' | 'net' | 'viewer';
 /** Which game the store is currently showing. The engine keeps both alive. */
-export type Mode = 'solo' | 'net';
+export type Mode = 'solo' | 'net' | 'viewer';
 
 interface Store {
   screen: Screen;
@@ -28,6 +28,9 @@ interface Store {
   soloView: GameView | null;
   enterSolo: () => void;
   enterNet: () => void;
+  /** Watch a recorded game. */
+  enterViewer: () => void;
+  viewerAbsorb: (res: StateResponse) => void;
   view: GameView | null;
   catalog: Catalog | null;
   combat: Combat | null;
@@ -214,6 +217,7 @@ export const useStore = create<Store>((set, get) => {
    * order, and only then does the local view move.
    */
   const dispatch = async (action: number) => {
+    if (get().mode === 'viewer') return; // a recording is only watched
     if (get().mode === 'net') {
       await netDispatch(action);
       return;
@@ -279,6 +283,11 @@ export const useStore = create<Store>((set, get) => {
         afterCombat: null,
         canUndo: false,
       })),
+    enterViewer: () =>
+      set({ mode: 'viewer', screen: 'viewer', view: null, combat: null, afterCombat: null, canUndo: false, showCatalog: false, showMenu: false }),
+    viewerAbsorb: (res) => {
+      if (get().mode === 'viewer') absorb(res);
+    },
     /** Switch to the multiplayer match, putting it back on screen. */
     enterNet: () =>
       set((s) => ({

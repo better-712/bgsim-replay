@@ -106,6 +106,14 @@ export function HomeScreen() {
       </div>
 
       <div className="home-right">
+        {/* ── recorded games ────────────────────────────────────── */}
+        <section className="home-card" data-mode="single" onClick={() => useStore.getState().enterViewer()} role="button" tabIndex={0}>
+          <header className="home-card-head">
+            <span className="home-card-icon">录</span>
+            <span className="home-card-title">录像观战</span>
+            <span className="home-card-state live">完整对局 · 任意座位</span>
+          </header>
+        </section>
         {/* ── single player ─────────────────────────────────────── */}
         <section className="home-card" data-mode="single" onClick={enterSingle} role="button" tabIndex={0}>
           <header className="home-card-head">

@@ -104,6 +104,8 @@ export interface Opponent {
   /** The board they had when we last ran into them, and the turn of that sighting. */
   seenBoard: Minion[];
   seenTurn: number;
+  /** Recorded games only: the turn this opponent was eliminated. */
+  outTurn?: number | null;
   /** Tribe counts on their board at the end of last round (always known). */
   lastRaces: Record<string, number>;
   /** Triples they have made this game. */

@@ -18,6 +18,7 @@ import mimetypes
 import os
 import re
 import secrets
+import sys
 import tempfile
 import threading
 import time
@@ -33,6 +34,7 @@ from profiles import DEFAULT as DEFAULT_PROFILE
 from profiles import apply_config as apply_profile_config
 from profiles import get as get_profile
 from profiles import public_list as profile_list
+from viewer import Viewer
 
 ROOT = Path(__file__).resolve().parent
 PROJECT = ROOT.parent
@@ -1045,6 +1047,7 @@ class Session:
 
 
 SESSION = Session()
+VIEWER = Viewer(sys.modules[__name__])
 
 
 # --------------------------------------------------------------------- server
@@ -1104,6 +1107,12 @@ class Handler(BaseHTTPRequestHandler):
         query = parse_qs(parts.query)
         client = (query.get("client", [""])[0] or "").strip()[:64]
         try:
+            # ---- recorded games (engine/viewer.py) ----
+            if path == "/api/viewer/list":
+                return self.json(VIEWER.list())
+            if path == "/api/viewer/final":
+                with SESSION.lock:
+                    return self.json(VIEWER.final(query.get("file", [""])[0]))
             if path == "/api/state":
                 with SESSION.lock:
                     return self.json(SESSION.view(with_combats=False))
@@ -1173,6 +1182,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.error("请求过大", 413)
             body = json.loads(self.rfile.read(n) or b"{}") if n else {}
             with SESSION.lock:
+                if path.startswith("/api/viewer/"):
+                    return self.json(VIEWER.post(path, body))
                 if path == "/api/new":
                     races = body.get("races")
                     SESSION.new_game(

@@ -1085,6 +1085,7 @@ function OpponentRow({ opp, rank }: { opp: Opponent; rank: number }) {
       armor={opp.armor}
       tier={opp.tier}
       dead={!opp.alive}
+      outTurn={opp.outTurn}
       isNext={opp.isNext}
       seenAgo={seenAgo}
       seenBoard={opp.seenBoard}
@@ -1130,6 +1131,8 @@ interface AvatarPopProps {
   tier: number;
   self?: boolean;
   dead?: boolean;
+  /** Recorded games only: the turn this seat was eliminated. */
+  outTurn?: number | null;
   isNext?: boolean;
   /** 1-based standing this round: drives the 1-3 badge and the crown. */
   rank: number;
@@ -1180,7 +1183,7 @@ function AvatarPop(props: AvatarPopProps) {
   const showPeek = () => {
     setOpen(true);
     // The warband lives above Bob while the cursor is on an avatar.
-    if (seenBoard && seenBoard.length > 0) usePeek.getState().show(seenBoard, cardName(props.hero));
+    if (seenBoard && seenBoard.length > 0) usePeek.getState().show(seenBoard, cardName(props.hero) + (props.dead && props.outTurn != null ? ` · 已出局（第${props.outTurn}回合）` : ''));
   };
   const hidePeek = () => {
     setOpen(false);
@@ -1194,6 +1197,10 @@ function AvatarPop(props: AvatarPopProps) {
       onMouseEnter={showPeek}
       onMouseLeave={hidePeek}
     >
+      {props.dead && props.outTurn != null && (
+        <div style={{ position: 'absolute', left: 0, top: -4, zIndex: 6, fontSize: 12, lineHeight: '16px', background: 'rgba(130,20,20,.92)', color: '#fff',
+          padding: '0 4px', borderRadius: 3, pointerEvents: 'none', whiteSpace: 'nowrap' }}>已出局（第{props.outTurn}回合）</div>
+      )}
       <div
         className={
           'opp-avatar' + (props.self ? ' self' : '') + (props.isNext ? ' next' : '') + (props.dead ? ' dead' : '')
@@ -1256,7 +1263,7 @@ function AvatarPop(props: AvatarPopProps) {
                   : seenAgo === null
                     ? '尚未交手'
                     : seenAgo === 0
-                      ? '本回合交手'
+                      ? '本回合的阵容'
                       : `${seenAgo} 回合前交手`}
             </span>
           </div>
